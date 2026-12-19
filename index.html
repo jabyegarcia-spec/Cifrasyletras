@@ -144,6 +144,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 .tvbig { font-family: var(--font-display); font-weight: 800; font-size: 3.4vw; line-height: 1.2; }
 .tvhow { display: flex; flex-direction: column; gap: 1vw; font-size: 2.1vw; color: var(--muted); }
 .tvhow b { color: var(--ink); }
+#s-tv.big .tvscore h3 { color: var(--ink); }
 .tvscore h3 { font-size: 2.2vw; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .tvrank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .8vw; }
 .tvrank li { display: grid; grid-template-columns: 3.4vw minmax(0, 1fr) auto auto; align-items: center; gap: 1vw; background: var(--bg); border-radius: 1vw; padding: .8vw 1.2vw; font-size: 2.3vw; }
@@ -161,6 +162,23 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 .tvfoot summary { cursor: pointer; padding: .6vw 0; }
 .tvfoot input { min-height: 3.4vw; font-size: 1.8vw; width: 14vw; text-transform: uppercase; text-align: center; border-radius: .8vw; border: 2px solid var(--line); background: var(--bg); }
 .tvfoot button { min-height: 3.4vw; font-size: 1.5vw; border-radius: .8vw; padding: 0 1.4vw; margin-left: .6vw; }
+.prep { background: var(--accent); color: var(--accent-ink); border-radius: var(--radius, 14px); padding: 12px 14px; text-align: center; display: flex; flex-direction: column; gap: 2px; align-items: center; }
+.prep .tag { background: transparent; color: inherit; font-weight: 800; letter-spacing: .08em; }
+.prepn { font-family: var(--font-display); font-weight: 800; font-size: 4.2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+#autoInfo { flex: 1; min-width: 0; }
+.tvcount { font-family: var(--font-display); font-weight: 800; font-size: 17vw; color: var(--accent); line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+#tvPrep { flex-direction: column; align-items: center; justify-content: center; gap: 1.8vw; text-align: center; min-height: 28vw; }
+#tvSnd { min-height: 3.6vw; font-size: 1.6vw; padding: 0 2.2vw; border-radius: 1vw; }
+#tvSnd[aria-pressed="true"] { background: var(--surface2); color: var(--ink); box-shadow: 0 3px 0 #0c1b22; }
+#s-tv.big .tvmain { display: none; }
+#s-tv.big .tvbody { grid-template-columns: minmax(0, 1fr); }
+#s-tv.big .tvscore h3 { font-size: 3.4vw; }
+#s-tv.big .tvrank { gap: 1.1vw; }
+#s-tv.big .tvrank li { font-size: 3.4vw; padding: 1vw 2.2vw; grid-template-columns: 6vw minmax(0, 1fr) auto auto; }
+#s-tv.big .tvrank .sc { font-size: 4.2vw; }
+#s-tv.big .tvrank .dl { font-size: 2.3vw; min-width: 7vw; color: inherit; opacity: .8; }
+#s-tv.big .tvrank li:nth-child(2):not(.empty) { background: #c9d4d8; color: #1d2a30; }
+#s-tv.big .tvrank li:nth-child(3):not(.empty) { background: #d99a62; color: #2b1a0a; }
 @media (max-aspect-ratio: 1/1) { .tvbody { grid-template-columns: 1fr; } #s-tv { font-size: 3vw; } }
 #toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: #000d; color: #fff; padding: 10px 16px; border-radius: 999px; font-weight: 700; max-width: 92vw; text-align: center; z-index: 60; pointer-events: none; }
 #toast.ok { background: #1f7a45; } #toast.bad { background: #a3362a; }
@@ -211,6 +229,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
       <span class="lbl">Letras</span><div class="timeinp"><input id="lMin" type="number" inputmode="numeric" min="0" max="85" value="2" aria-label="Minutos de letras"><b>:</b><input id="lSec" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="Segundos de letras"></div>
       <span class="lbl">Cifras</span><div class="timeinp"><input id="cMin" type="number" inputmode="numeric" min="0" max="85" value="3" aria-label="Minutos de cifras"><b>:</b><input id="cSec" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="Segundos de cifras"></div>
     </div>
+    <div class="row" id="rowAuto" hidden><span class="lbl">Rondas</span><div class="seg" id="pAuto"><button type="button" data-v="0" aria-pressed="true">Las paso yo</button><button type="button" data-v="1" aria-pressed="false">Automático</button></div></div>
+    <div class="row" id="rowGap" hidden><span class="lbl">Pausa entre rondas</span><div class="seg" id="pGap"><button type="button" data-v="5" aria-pressed="true">5 s</button><button type="button" data-v="10" aria-pressed="false">10 s</button><button type="button" data-v="15" aria-pressed="false">15 s</button></div></div>
     <button class="btn" type="button" id="newRound">Nueva ronda de letras</button>
     <p class="msg" id="pMsg" role="status"></p>
   </div>
@@ -218,9 +238,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
   <div class="card" id="roundCard" hidden>
     <div class="row"><span class="tag" id="roundTag"></span><span class="sp lbl">Código de ronda</span></div>
     <div class="code" id="roundCode"></div>
-    <div class="row" id="serNav" hidden><button class="chip" type="button" id="rPrev">‹ Anterior</button><button class="chip" type="button" id="rShow">Mostrar ronda</button><button class="chip" type="button" id="rNext">Siguiente ›</button></div>
+    <div class="row" id="serNav" hidden><button class="chip" type="button" id="rPrev">‹ Anterior</button><button class="chip" type="button" id="rShow">Mostrar ronda</button><button class="chip" type="button" id="rNext">Siguiente ›</button><button class="chip" type="button" id="rTie" hidden>Desempate</button></div>
+    <div class="row" id="autoRow" hidden><span class="lbl" id="autoInfo"></span><button class="chip" type="button" id="autoCancel">Parar automático</button></div>
     <div id="roundBoard"></div>
-    <div class="row"><button class="btn alt small" type="button" id="solBtn">Ver solución</button></div>
+    <div class="row"><button class="btn alt small" type="button" id="solBtn">Ver solución</button><button class="btn alt small" type="button" id="rankBtn">Mostrar ranking</button></div>
     <div class="sol" id="solBox" hidden></div>
   </div>
 
@@ -257,6 +278,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 
   <div id="jGame" hidden style="display:none;flex-direction:column;gap:12px">
     <div class="card">
+      <div class="prep" id="jPrep" hidden><span class="tag">¡PREPÁRATE!</span><span id="jPrepT"></span><span class="prepn" id="jPrepN">5</span><span id="jPrepS"></span></div>
       <div class="row"><span class="tag" id="jTag"></span><button class="chip sp" type="button" id="jOut">Salir</button></div>
       <div class="row" id="jSerRow" hidden><button class="chip" type="button" id="jPrev" aria-label="Ronda anterior">‹</button><span class="tag" id="jSerTag"></span><button class="chip" type="button" id="jNext" aria-label="Ronda siguiente">›</button><span class="lbl sp" id="jSerPts"></span></div>
       <div class="clock"><div class="time" id="jTime">0:00</div><div class="bar"><i id="jBar"></i></div></div>
@@ -306,7 +328,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 
 <!-- PANTALLA DE TV -->
 <section id="s-tv" hidden style="display:none">
-  <div class="tvh"><div class="tvt">Cifras<i>y</i>Letras</div><div class="tvroom">Sala<b id="tvCode">····</b></div></div>
+  <div class="tvh"><div class="tvt">Cifras<i>y</i>Letras</div><button class="btn" id="tvSnd" type="button" aria-pressed="false">Activar sonido</button><div class="tvroom">Sala<b id="tvCode">····</b></div></div>
   <div class="tvbody">
     <div class="tvmain" id="tvMain">
       <div id="tvLobby">
@@ -318,6 +340,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
         </div>
         <div class="tvchips" id="tvChips"></div>
       </div>
+      <div id="tvPrep" hidden style="display:none"><div class="tvbig">¿Estás preparado?</div><div class="tvlabel" id="tvPrepSub"></div><div class="tvcount" id="tvPrepN">5</div><div class="tvlabel">La siguiente prueba empieza en…</div></div>
       <div id="tvRound" hidden style="display:none;flex-direction:column;gap:1.6vw">
         <div class="tvlabel" id="tvLabel"></div>
         <div id="tvBoard"></div>
@@ -326,7 +349,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
         <div class="tvsol" id="tvSol" hidden></div>
       </div>
     </div>
-    <aside class="tvscore"><h3>Marcador</h3><ol class="tvrank" id="tvRank"></ol></aside>
+    <aside class="tvscore"><h3 id="tvRankTitle">Marcador</h3><ol class="tvrank" id="tvRank"></ol></aside>
   </div>
   <details class="tvfoot"><summary>Opciones de la sala</summary>
     <input id="tvJoinInp" type="text" maxlength="4" placeholder="SALA" aria-label="Código de otra sala"><button class="btn alt" type="button" id="tvJoinBtn">Usar esta sala</button><button class="btn alt" type="button" id="tvNew">Crear sala nueva</button>
@@ -531,7 +554,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
   var FB_CFG = { apiKey: "AIzaSyCT_Ut39S0cSVrCLmd7F2bchRU6ms4pHRA", authDomain: "cifras-y-letras-a0f51.firebaseapp.com", databaseURL: "https://cifras-y-letras-a0f51-default-rtdb.firebaseio.com", projectId: "cifras-y-letras-a0f51", storageBucket: "cifras-y-letras-a0f51.firebasestorage.app", messagingSenderId: "652009322541", appId: "1:652009322541:web:fff4dc693120dfdea020a4" };
   var FB_VER = '10.12.2';
   var NET = (function () {
-    var loading = null, db = null, offset = 0;
+    var loading = null, db = null, offset = 0, uid = null;
     function loadScript(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function () { rej(new Error('No se pudo conectar. Comprueba que hay Internet.')); }; document.head.appendChild(s); }); }
     function within(p, ms) { return new Promise(function (res, rej) { var t = setTimeout(function () { rej(new Error('El servidor no responde. Comprueba Internet.')); }, ms); p.then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); }); }); }
     var T = function () { return window.__cylNet; };   // un simulador para pruebas; en uso real es undefined
@@ -539,14 +562,18 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
       init: function () {
         if (T()) return Promise.resolve();
         if (loading) return loading;
-        loading = loadScript('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-app-compat.js').then(function () { return loadScript('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-database-compat.js'); }).then(function () {
+        var base = 'https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-';
+        loading = loadScript(base + 'app-compat.js').then(function () { return loadScript(base + 'database-compat.js'); }).then(function () { return loadScript(base + 'auth-compat.js'); }).then(function () {
           firebase.initializeApp(FB_CFG); db = firebase.database();
           db.ref('.info/serverTimeOffset').on('value', function (s) { offset = s.val() || 0; });
+          // Identidad anónima: cada navegador recibe un id propio que las reglas usan para saber quién es el presentador y de quién son los puntos
+          return firebase.auth().signInAnonymously().then(function (c) { uid = c.user.uid; }, function () { uid = null; });
         });
         loading.catch(function () { loading = null; });
         return loading;
       },
       now: function () { return T() ? T().now() : Date.now() + offset; },
+      uid: function () { return T() ? (T().uid || null) : uid; },
       set: function (p, v) { return T() ? T().set(p, v) : within(db.ref(p).set(v), 10000); },
       update: function (p, o) { return T() ? T().update(p, o) : within(db.ref(p).update(o), 10000); },
       remove: function (p) { return T() ? T().remove(p) : within(db.ref(p).remove(), 10000); },
@@ -559,21 +586,49 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
     };
   })();
   function quiet() {}
+  function niceErr(e) { var m = (e && e.message) || ''; return /permission/i.test(m) ? 'Sin permiso en esa sala. Puede que ya tenga otro presentador.' : (m || 'Error de conexión'); }
   function roomPath(code, sub) { return 'rooms/' + code + (sub ? '/' + sub : ''); }
-  function createRoom() {   // busca un código libre y lo reserva
+  function createRoom(asPresenter) {   // busca un código libre y lo reserva
     function attempt(n) {
       var c = genRoom();
       return NET.get(roomPath(c, 'meta')).then(function (m) {
         if (m) { if (n > 6) throw new Error('No se pudo crear la sala. Inténtalo otra vez.'); return attempt(n + 1); }
-        return NET.set(roomPath(c, 'meta'), { created: NET.now() }).then(function () { return c; });
+        var meta = { created: NET.now() }; if (asPresenter && NET.uid()) meta.presenter = NET.uid();
+        return NET.set(roomPath(c, 'meta'), meta).then(function () { return c; });
       });
     }
     return NET.init().then(function () { return attempt(0); });
   }
   function roomExists(code) { return NET.init().then(function () { return NET.get(roomPath(code, 'meta')); }).then(function (m) { return !!m; }); }
+  /* Puntos de una sala. Se calculan siempre a partir de los datos de los jugadores:
+     base = puntos de cada ronda; +2 al primero en acertar la cifra exacta (12 en total); +1 al ganador del desempate */
+  function isTieKey(k) { return k.charAt(0) === 'd'; }
+  function scoreAll(players) {
+    var ids = Object.keys(players || {}).filter(function (id) { var p = players[id]; return p && p.name; }), out = {}, ks = {};
+    ids.forEach(function (id) {
+      var p = players[id]; out[id] = { base: 0, bonus: 0, rb: {} };
+      Object.keys(p.r || {}).forEach(function (k) { ks[k] = 1; if (!isTieKey(k)) out[id].base += +p.r[k] || 0; });
+      Object.keys(p.d || {}).forEach(function (k) { ks[k] = 1; });
+    });
+    Object.keys(ks).forEach(function (k) {
+      var cand = ids.filter(function (id) { var p = players[id]; return p.d && p.t && p.d[k] !== undefined && p.t[k] !== undefined; });
+      if (!cand.length) return;
+      if (isTieKey(k)) {   // desempate: gana quien más se acerca; si igualan, quien llegó antes
+        var best = null;
+        cand.forEach(function (id) { var p = players[id], d = +p.d[k], tt = +p.t[k]; if (!best || d < best[0] || (d === best[0] && tt < best[1])) best = [d, tt]; });
+        cand.forEach(function (id) { var p = players[id]; if (+p.d[k] === best[0] && +p.t[k] === best[1]) { out[id].bonus += 1; out[id].rb[k] = 1; } });
+      } else {
+        var ex = cand.filter(function (id) { return +players[id].d[k] === 0; });
+        if (!ex.length) return;
+        var tmin = Math.min.apply(null, ex.map(function (id) { return +players[id].t[k]; }));
+        ex.forEach(function (id) { if (+players[id].t[k] === tmin) { out[id].bonus += 2; out[id].rb[k] = 2; } });
+      }
+    });
+    return out;
+  }
   function rankOf(players) {
-    var a = [];
-    Object.keys(players || {}).forEach(function (k) { var p = players[k]; if (p && p.name) a.push({ id: k, name: p.name, total: +p.total || 0, r: p.r || {} }); });
+    var sc = scoreAll(players), a = [];
+    Object.keys(sc).forEach(function (id) { var p = players[id]; a.push({ id: id, name: p.name, total: sc[id].base + sc[id].bonus, r: p.r || {}, rb: sc[id].rb }); });
     a.sort(function (x, y) { return y.total - x.total || (x.name < y.name ? -1 : 1); });
     return a;
   }
@@ -585,7 +640,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
   function go(name) {
     Object.keys(screens).forEach(function (k) { var on = k === name; screens[k].hidden = !on; screens[k].style.display = on ? 'flex' : 'none'; });
     document.querySelector('.wrap').style.display = name === 'tv' ? 'none' : '';
-    if (name !== 'pres') pStop(); if (name !== 'play') { jStop(); onlineLeave(); }
+    if (name !== 'pres') { pStop(); autoStop(); } if (name !== 'play') { jStop(); onlineLeave(); }
     window.scrollTo(0, 0);
   }
   $('roleP').addEventListener('click', function () { go('pres'); netRestore(); });
@@ -594,18 +649,20 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
   Array.prototype.forEach.call(document.querySelectorAll('[data-home]'), function (b) { b.addEventListener('click', function () { go('home'); }); });
 
   /* ---------- Presentador ---------- */
-  var P = { mode: 'single', type: 'L', diff: 'F', len: 5, durT: 120, durL: 120, durC: 180, dur: 120, series: null, covered: false, round: null, remain: 120, running: false, endAt: 0, iv: null, lastTick: -1 };
+  var P = { mode: 'single', type: 'L', diff: 'F', len: 5, durT: 120, durL: 120, durC: 180, dur: 120, series: null, covered: false, round: null, remain: 120, running: false, endAt: 0, iv: null, lastTick: -1, auto: false, gap: 5, autoOn: false, tie: null, settle: false, gapEnd: 0, gapKind: '', gapIv: null, gapLast: -1, tieIds: [], tieNames: [], settleT: null, wl: null };
   var DEF = { L: { F: 120, M: 90, D: 60 }, C: { F: 180, M: 150, D: 120 } };
   try {
     var sv = JSON.parse(localStorage.getItem('cyl-pres'));
     if (sv) {
       P.mode = sv.mode === 'series' ? 'series' : 'single'; P.type = sv.type === 'C' ? 'C' : 'L'; P.diff = DNAME[sv.diff] ? sv.diff : 'F';
       P.len = LENS.indexOf(sv.len) >= 0 ? sv.len : 5; P.durT = sv.durT || sv.dur || DEF[P.type][P.diff]; P.durL = sv.durL || DEF.L[P.diff]; P.durC = sv.durC || DEF.C[P.diff];
+      P.auto = !!sv.auto; P.gap = [5, 10, 15].indexOf(sv.gap) >= 0 ? sv.gap : 5;
     } else { P.durT = DEF.L.F; }
   } catch (e) {}
-  function pSave() { try { localStorage.setItem('cyl-pres', JSON.stringify({ mode: P.mode, type: P.type, diff: P.diff, len: P.len, durT: P.durT, durL: P.durL, durC: P.durC })); } catch (e) {} }
+  function pSave() { try { localStorage.setItem('cyl-pres', JSON.stringify({ mode: P.mode, type: P.type, diff: P.diff, len: P.len, durT: P.durT, durL: P.durL, durC: P.durC, auto: P.auto, gap: P.gap })); } catch (e) {} }
   function isSeries() { return P.mode === 'series'; }
-  function curType() { return isSeries() ? (P.series && P.series.idx % 2 === 1 ? 'C' : 'L') : P.type; }
+  function isLastRound() { return isSeries() && !!P.series && (!!P.tie || P.series.idx === P.len - 1); }
+  function curType() { if (P.tie) return 'C'; return isSeries() ? (P.series && P.series.idx % 2 === 1 ? 'C' : 'L') : P.type; }
   function pSyncDur() {   // duración del reloj según la prueba que toca
     P.dur = isSeries() ? (curType() === 'C' ? P.durC : P.durL) : P.durT;
     if (!P.running) P.remain = P.dur;
@@ -618,21 +675,26 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
     showBlock($('rowType'), !s); showBlock($('rowLen'), s); showBlock($('rowTime'), !s); showBlock($('rowTimeS'), s);
     $('tMin').value = Math.floor(P.durT / 60); $('tSec').value = P.durT % 60;
     $('lMin').value = Math.floor(P.durL / 60); $('lSec').value = P.durL % 60; $('cMin').value = Math.floor(P.durC / 60); $('cSec').value = P.durC % 60;
+    setSeg('pAuto', P.auto ? '1' : '0'); setSeg('pGap', String(P.gap)); showBlock($('rowAuto'), s); showBlock($('rowGap'), s && P.auto);
     $('newRound').textContent = s ? 'Crear partida de ' + P.len + ' rondas' : (P.type === 'L' ? 'Nueva ronda de letras' : 'Nueva ronda de cifras');
   }
+  function rankShown() { return P.rank === 1 || (P.rank !== 2 && !P.settle && isLastRound() && !!P.round && !P.running && P.remain <= 0); }
+  function rankLabel() { $('rankBtn').textContent = rankShown() ? 'Ocultar ranking' : 'Mostrar ranking'; }
+  $('rankBtn').addEventListener('click', function () { P.rank = rankShown() ? 2 : 1; rankLabel(); publishCur(); });
   function pRenderClock() {
     $('pTime').textContent = fmt(P.remain);
     $('pTime').className = 'time' + (P.remain <= 0 ? ' end' : P.remain <= 10 ? ' warn' : '');
     $('pBar').style.transform = 'scaleX(' + (P.dur > 0 ? clamp(P.remain / P.dur, 0, 1) : 0) + ')';
     $('pStart').textContent = P.running ? 'Pausar' : (P.remain <= 0 ? 'Sin tiempo' : (P.remain < P.dur ? 'Seguir' : 'Empezar'));
     $('pStart').disabled = P.remain <= 0 && !P.running;
+    rankLabel(); tieRender();
   }
   function pStop() { if (P.iv) { clearInterval(P.iv); P.iv = null; } P.running = false; }
   function pTick() {
     P.remain = Math.max(0, (P.endAt - Date.now()) / 1000);
     var s = Math.ceil(P.remain);
     if (s !== P.lastTick) { P.lastTick = s; if (s > 0 && s <= 5) beep(880, 0.12, 0.15); }
-    if (P.remain <= 0) { pStop(); beep(440, 0.9, 0.3); publishCur(); }
+    if (P.remain <= 0) { pStop(); beep(440, 0.9, 0.3); autoRoundEnded(); publishCur(); }
     pRenderClock();
   }
   /* Sala en red del presentador */
@@ -643,19 +705,25 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
     $('netInfo').textContent = on ? 'Conectada' : 'Sin sala'; $('netCode').textContent = NETP.code || '';
     var r = rankOf(NETP.players);
     $('netPlayers').textContent = !on ? '' : (r.length ? r.length + (r.length === 1 ? ' jugador: ' : ' jugadores: ') + r.map(function (p) { return p.name + ' ' + p.total; }).join(' · ') : 'Esperando jugadores…');
+    tieRender();
   }
   function curObj() {
-    var s = isSeries(), r = P.round, t = curType();
-    var o = { k: (s ? 's' + P.series.idx : 't0') + '-' + r.seed.toString(36), type: t, diff: P.diff, seed: r.seed, dur: P.dur,
-      label: s ? 'Ronda ' + (P.series.idx + 1) + ' de ' + P.len : 'Prueba suelta', revealed: !P.covered,
+    var s = isSeries(), r = P.round, t = curType(), tie = !!P.tie;
+    var o = { k: (tie ? 'd0' : s ? 's' + P.series.idx : 't0') + '-' + r.seed.toString(36), type: t, diff: P.diff, seed: r.seed, dur: P.dur,
+      label: tie ? 'Desempate' : s ? 'Ronda ' + (P.series.idx + 1) + ' de ' + P.len : 'Prueba suelta', revealed: !P.covered, rank: P.rank || 0, last: isLastRound(), settle: !!P.settle,
       run: P.running, endAt: P.running ? Math.round(NET.now() + P.remain * 1000) : 0, remain: Math.round(P.remain * 10) / 10, sol: P.sol || '' };
     if (t === 'L') o.letters = r.letters.join(''); else { o.nums = r.nums.join(','); o.target = r.target; }
+    if (tie) { o.only = P.tie.ids.join(','); o.onlyNames = P.tie.names.join(', '); }
+    if (P.gapEnd) {   // pausa entre rondas: todos ven la cuenta atrás
+      var isTie = P.gapKind === 'tie';
+      o.next = { at: Math.round(NET.now() + Math.max(0, P.gapEnd - Date.now())), tie: isTie, type: isTie ? 'C' : ((P.series.idx + 1) % 2 === 0 ? 'L' : 'C'), label: isTie ? 'Desempate' : 'Ronda ' + (P.series.idx + 2) + ' de ' + P.len, names: isTie ? P.tieNames.join(', ') : '' };
+    }
     return o;
   }
   function publishCur() {
     if (!NETP.code) return;
     var p = roomPath(NETP.code, 'cur');
-    (P.round ? NET.set(p, curObj()) : NET.remove(p)).catch(quiet);
+    (P.round ? NET.set(p, curObj()) : NET.remove(p)).catch(function (e) { if (/permission/i.test((e && e.message) || '')) netMsg('Sin permiso: esta sala tiene otro presentador. Pulsa «Salir de la sala».'); });
   }
   function netDetach() { NETP.offs.forEach(function (f) { f(); }); NETP.offs = []; NETP.code = null; NETP.players = {}; lsSet('cyl-proom', null); netRender(); }
   function netAttach(code, own) {
@@ -667,20 +735,32 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
   $('netJoin').addEventListener('click', function () {
     var c = normStr($('netCodeInp').value); if (c.length !== 4) { netMsg('La sala tiene 4 caracteres.'); return; }
     netMsg('Conectando…'); $('netJoin').disabled = true;
-    roomExists(c).then(function (ok) { if (!ok) throw new Error('No existe esa sala. Revisa el código de la TV.'); netAttach(c, false); netMsg(''); }).catch(function (e) { netMsg(e.message); }).then(function () { $('netJoin').disabled = false; });
+    NET.init().then(function () { return NET.get(roomPath(c, 'meta')); }).then(function (m) {
+      if (!m) throw new Error('No existe esa sala. Revisa el código de la TV.');
+      var me = NET.uid();
+      if (me && m.presenter && m.presenter !== me) throw new Error('Esa sala ya tiene otro presentador.');
+      return me && !m.presenter ? NET.set(roomPath(c, 'meta/presenter'), me) : null;
+    }).then(function () { netAttach(c, false); netMsg(''); }).catch(function (e) { netMsg(niceErr(e)); }).then(function () { $('netJoin').disabled = false; });
   });
   $('netNew').addEventListener('click', function () {
     netMsg('Creando sala…'); $('netNew').disabled = true;
-    createRoom().then(function (c) { if (NETP.code && NETP.own) NET.remove(roomPath(NETP.code)).catch(quiet); netAttach(c, true); netMsg(''); }).catch(function (e) { netMsg(e.message); }).then(function () { $('netNew').disabled = false; });
+    createRoom(true).then(function (c) { if (NETP.code && NETP.own) NET.remove(roomPath(NETP.code)).catch(quiet); netAttach(c, true); netMsg(''); }).catch(function (e) { netMsg(e.message); }).then(function () { $('netNew').disabled = false; });
   });
-  $('netClose').addEventListener('click', function () { netDetach(); netMsg(''); });
+  $('netClose').addEventListener('click', function () {
+    var c = NETP.code, me = NET.uid();
+    if (c && me) NET.get(roomPath(c, 'meta/presenter')).then(function (v) { if (v === me) return NET.remove(roomPath(c, 'meta/presenter')); }).catch(quiet);   // deja la sala libre para otro presentador
+    netDetach(); netMsg('');
+  });
+  function resetScores() {
+    if (!NETP.code) return;
+    Object.keys(NETP.players).forEach(function (id) { NET.update(roomPath(NETP.code, 'players/' + id), { total: 0, r: null, d: null, t: null }).catch(quiet); });
+  }
   var netZeroT = null;
   $('netZero').addEventListener('click', function () {
     var b = $('netZero');
     if (!netZeroT) { b.textContent = '¿Seguro?'; netZeroT = setTimeout(function () { netZeroT = null; b.textContent = 'Marcador a 0'; }, 3000); return; }
     clearTimeout(netZeroT); netZeroT = null; b.textContent = 'Marcador a 0';
-    Object.keys(NETP.players).forEach(function (id) { NET.update(roomPath(NETP.code, 'players/' + id), { total: 0, r: null }).catch(quiet); });
-    toast('Marcador a 0');
+    resetScores(); toast('Marcador a 0');
   });
   function netRestore() {
     var s = lsGet('cyl-proom'); if (!s || NETP.code) return;
@@ -693,7 +773,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
   }
   function r5(sec) { return clamp(Math.round(sec / 5) * 5, 5, 5115); }
   function pSetDur(sec) { P.durT = r5(sec); pSyncDur(); pSave(); pRenderSettings(); pRenderClock(); pRenderCode(); publishCur(); }
-  function pReset() { P.round = null; P.series = null; P.covered = false; P.sol = ''; publishCur(); showBlock($('roundCard'), false); pStop(); pSyncDur(); P.remain = P.dur; pSave(); pRenderSettings(); pRenderClock(); }
+  function pReset() { autoStop(); P.tie = null; P.round = null; P.series = null; P.covered = false; P.sol = ''; P.rank = 0; publishCur(); showBlock($('roundCard'), false); pStop(); pSyncDur(); P.remain = P.dur; pSave(); pRenderSettings(); pRenderClock(); }
   $('pMode').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; P.mode = b.getAttribute('data-v'); pReset(); });
   $('pLen').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; P.len = +b.getAttribute('data-v'); pReset(); });
   $('pType').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; P.type = b.getAttribute('data-v'); P.durT = DEF[P.type][P.diff]; pReset(); });
@@ -711,10 +791,85 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
     unlock();
     if (P.running) { pStop(); pRenderClock(); publishCur(); return; }
     if (P.remain <= 0) return;
+    clearGap(); if (P.auto && isSeries()) autoArm();
+    pStartClock();
+  });
+  function pStartClock() {
+    if (P.remain <= 0) return;
     if (P.covered) { P.covered = false; showRound(); }   // al empezar se destapan las fichas
     P.running = true; P.endAt = Date.now() + P.remain * 1000; P.lastTick = -1;
     beep(660, 0.15, 0.2); P.iv = setInterval(pTick, 200); pRenderClock(); publishCur();
+  }
+
+  /* Modo automático: al acabar cada ronda hay una pausa con cuenta atrás y la siguiente arranca sola */
+  function wakeOn() { try { if (navigator.wakeLock && !P.wl) navigator.wakeLock.request('screen').then(function (l) { P.wl = l; l.addEventListener('release', function () { P.wl = null; }); }, quiet); } catch (e) {} }
+  function wakeOff() { try { if (P.wl) P.wl.release(); } catch (e) {} P.wl = null; }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && P.autoOn) wakeOn(); });
+  function autoArm() { P.autoOn = true; wakeOn(); autoRender(); }
+  function clearGap() { if (P.gapIv) clearInterval(P.gapIv); P.gapIv = null; P.gapEnd = 0; P.gapKind = ''; P.gapLast = -1; }
+  function autoStop() { P.autoOn = false; clearTimeout(P.settleT); P.settle = false; clearGap(); wakeOff(); autoRender(); }
+  function autoRender() {
+    var row = $('autoRow'), txt = '';
+    if (P.gapEnd) {
+      var s = Math.max(0, Math.ceil((P.gapEnd - Date.now()) / 1000));
+      txt = P.gapKind === 'tie' ? '¡Empate! Desempate en ' + s + ' s' : 'Siguiente ronda en ' + s + ' s';
+    } else if (P.settle) txt = 'Calculando el resultado final…';
+    else if (P.autoOn) txt = 'Automático activado: las rondas avanzan solas.';
+    showBlock(row, !!txt && isSeries()); $('autoInfo').textContent = txt;
+  }
+  $('autoCancel').addEventListener('click', function () { autoStop(); publishCur(); });
+  function tiedFinalists() {   // jugadores empatados en cabeza (necesita sala en red)
+    var r = rankOf(NETP.players); if (!r.length || r[0].total <= 0) return [];
+    var top = r.filter(function (x) { return x.total === r[0].total; });
+    return top.length > 1 ? top : [];
+  }
+  function startGap(kind) {
+    clearGap(); P.gapKind = kind; P.gapEnd = Date.now() + P.gap * 1000;
+    P.gapIv = setInterval(gapTick, 200); autoRender();
+  }
+  function gapTick() {
+    var rem = Math.max(0, (P.gapEnd - Date.now()) / 1000), s = Math.ceil(rem);
+    if (s !== P.gapLast) { P.gapLast = s; if (s > 0 && s <= 3) beep(880, 0.1, 0.12); }
+    autoRender();
+    if (rem <= 0) autoAdvance();
+  }
+  function autoAdvance() {
+    var kind = P.gapKind; clearGap();
+    if (kind === 'tie') buildTieRound(); else { P.series.idx++; buildSeriesRound(); }
+    showRound(); pRenderClock(); autoRender();
+    pStartClock();
+  }
+  function autoRoundEnded() {
+    if (!P.autoOn || !isSeries() || !P.series) return;
+    if (!isLastRound()) { startGap('next'); return; }
+    if (P.tie) { autoStop(); return; }
+    P.settle = true; autoRender(); clearTimeout(P.settleT);
+    P.settleT = setTimeout(function () {   // unos segundos para que lleguen los últimos puntos antes de mirar si hay empate
+      P.settle = false;
+      var tied = tiedFinalists();
+      if (P.autoOn && tied.length > 1) { P.tieIds = tied.map(function (x) { return x.id; }); P.tieNames = tied.map(function (x) { return x.name; }); startGap('tie'); } else autoStop();
+      publishCur();
+    }, 3000);
+  }
+  function buildTieRound() {
+    var seed = subSeed(P.series.seed, 99), n = makeNumbers(P.diff, seed);
+    P.tie = { ids: P.tieIds.slice(), names: P.tieNames.slice() };
+    P.round = { seed: seed, nums: n.nums, target: n.target };
+    P.covered = true; P.rank = 0; pStop(); pSyncDur(); P.remain = P.dur;
+  }
+  function tieRender() {
+    var b = $('rTie'), tied = [];
+    if (isSeries() && P.series && P.round && !P.tie && P.series.idx === P.len - 1 && !P.running && P.remain <= 0 && !P.gapEnd) tied = tiedFinalists();
+    b.hidden = tied.length < 2;
+    if (tied.length > 1) b.textContent = 'Desempate: ' + tied.map(function (x) { return x.name; }).join(', ');
+  }
+  $('rTie').addEventListener('click', function () {
+    var tied = tiedFinalists(); if (tied.length < 2) return;
+    autoStop(); P.tieIds = tied.map(function (x) { return x.id; }); P.tieNames = tied.map(function (x) { return x.name; });
+    buildTieRound(); showRound(); pRenderClock();
   });
+  $('pAuto').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; P.auto = b.getAttribute('data-v') === '1'; if (!P.auto) autoStop(); pSave(); pRenderSettings(); });
+  $('pGap').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; P.gap = +b.getAttribute('data-v'); pSave(); pRenderSettings(); });
   $('pReset').addEventListener('click', function () { pStop(); P.remain = P.dur; pRenderClock(); publishCur(); });
   function adjust(d) { P.remain = clamp(P.remain + d, 0, 5115); if (P.running) P.endAt = Date.now() + P.remain * 1000; pRenderClock(); publishCur(); }
   $('pMinus').addEventListener('click', function () { adjust(-10); }); $('pPlus').addEventListener('click', function () { adjust(10); });
@@ -734,13 +889,14 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
   }
   function showRound() {
     var r = P.round, t = curType(), hide = P.covered, html, s = isSeries();
-    $('roundTag').textContent = (s ? 'Ronda ' + (P.series.idx + 1) + ' de ' + P.len + (P.series.idx === P.len - 1 ? ' (última) · ' : ' · ') : '') + (t === 'L' ? 'Letras' : 'Cifras') + ' · ' + DNAME[P.diff];
+    $('roundTag').textContent = (P.tie ? 'Desempate (' + P.tie.names.join(', ') + ') · ' : s ? 'Ronda ' + (P.series.idx + 1) + ' de ' + P.len + (P.series.idx === P.len - 1 ? ' (última) · ' : ' · ') : '') + (t === 'L' ? 'Letras' : 'Cifras') + ' · ' + DNAME[P.diff];
     pRenderCode();
     if (t === 'L') html = '<div class="board big pop">' + r.letters.map(function (c) { return '<div class="tile' + (hide ? ' hide' : '') + '">' + c + '</div>'; }).join('') + '</div>';
     else html = '<div class="target">' + (hide ? '???' : r.target) + '</div><div class="nums pop" style="margin-top:8px">' + r.nums.map(function (v) { return '<div class="ntile' + (hide ? ' hide' : '') + '" style="cursor:default">' + v + '</div>'; }).join('') + '</div>';
     $('roundBoard').innerHTML = html;
     showBlock($('serNav'), s);
-    if (s) { $('rPrev').disabled = P.series.idx === 0; $('rNext').disabled = P.series.idx >= P.len - 1; $('rShow').hidden = !hide; }
+    if (s) { $('rPrev').disabled = P.series.idx === 0 && !P.tie; $('rNext').disabled = !!P.tie || P.series.idx >= P.len - 1; $('rShow').hidden = !hide; }
+    autoRender(); tieRender();
     showBlock($('solBox'), false); $('solBtn').textContent = 'Ver solución'; P.sol = '';
     showBlock($('roundCard'), true); publishCur();
   }
@@ -748,9 +904,11 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
     var r = seriesRound({ seed: P.series.seed, diff: P.diff, durL: P.durL, durC: P.durC }, P.series.idx);
     if (r.type === 'L') P.round = { seed: r.seed, letters: makeLetters(P.diff, r.seed) };
     else { var n = makeNumbers(P.diff, r.seed); P.round = { seed: r.seed, nums: n.nums, target: n.target }; }
-    P.covered = true; pStop(); pSyncDur(); P.remain = P.dur;
+    P.tie = null; P.covered = true; P.rank = 0; pStop(); pSyncDur(); P.remain = P.dur;
   }
   function goRound(d) {
+    autoStop();
+    if (P.tie) { if (d > 0) return; P.series.idx = P.len - 1; buildSeriesRound(); showRound(); pRenderClock(); return; }
     var i = P.series.idx + d; if (i < 0 || i >= P.len) return;
     P.series.idx = i; buildSeriesRound(); showRound(); pRenderClock();
   }
@@ -763,13 +921,17 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
     btn.disabled = true; $('pMsg').textContent = DICT.ok ? '' : 'Cargando…';
     DICT.ready.then(function () {
       pStop();
-      if (isSeries()) { P.series = { seed: seed, idx: 0 }; buildSeriesRound(); }
+      if (isSeries()) {
+        autoStop(); P.tie = null;
+        if (NETP.code && Object.keys(NETP.players).length) { resetScores(); P.resetNote = true; }   // cada partida empieza sin puntos
+        P.series = { seed: seed, idx: 0 }; buildSeriesRound();
+      }
       else {
         if (P.type === 'L') P.round = { seed: seed, letters: makeLetters(P.diff, seed) };
         else { var n = makeNumbers(P.diff, seed); P.round = { seed: seed, nums: n.nums, target: n.target }; }
-        P.covered = false; pSyncDur(); P.remain = P.dur;
+        P.covered = false; P.rank = 0; pSyncDur(); P.remain = P.dur;
       }
-      $('pMsg').textContent = !DICT.ok ? 'Sin diccionario: no se comprobarán las palabras en este navegador.' : '';
+      $('pMsg').textContent = !DICT.ok ? 'Sin diccionario: no se comprobarán las palabras en este navegador.' : (P.resetNote ? 'Marcador a 0 para la nueva partida.' : ''); P.resetNote = false;
       btn.disabled = false; showRound(); pRenderClock();
     });
   });
@@ -881,8 +1043,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 
   /* Partida en red: el presentador manda la ronda y el reloj; cada móvil envía sus puntos a la sala */
   var ON = null;
-  function onTotal() { var s = 0; Object.keys(ON.done).forEach(function (k) { s += +ON.done[k] || 0; }); return s; }
-  function onlineLeave() { if (!ON) return; ON.offs.forEach(function (f) { f(); }); ON = null; showBlock($('jSerRow'), false); }
+  function onBase() { var s = 0; Object.keys(ON.done).forEach(function (k) { if (!isTieKey(k)) s += +ON.done[k] || 0; }); return s; }
+  function onTotal() { return ON.sc ? ON.sc.base + ON.sc.bonus : onBase(); }
+  function onlineLeave() { if (!ON) return; ON.offs.forEach(function (f) { f(); }); if (ON.prepIv) clearInterval(ON.prepIv); ON = null; showBlock($('jPrep'), false); showBlock($('jSerRow'), false); }
   function onRender() {
     showBlock($('jSerRow'), true); $('jPrev').hidden = true; $('jNext').hidden = true;
     $('jSerTag').textContent = ON.cur ? ON.cur.label : 'Sala ' + ON.code; $('jSerPts').textContent = 'Sala ' + ON.code + ' · ' + onTotal() + ' pts';
@@ -893,9 +1056,20 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
     $('jTag').textContent = 'Sala ' + ON.code; J.remain = 0; jRenderClock();
     $('jFinal').innerHTML = '<div class="tag">' + esc(title) + '</div>' + (sub ? '<div>' + esc(sub) + '</div>' : ''); showBlock($('jFinal'), true); onRender();
   }
-  function onlineScore(k, pts) {
-    ON.done[k] = pts; var o = { name: ON.name, ts: NET.now(), total: onTotal() }; o['r/' + k] = pts;
-    NET.update(roomPath(ON.code, 'players/' + ON.pid), o).catch(quiet); onRender();
+  function onlineScore(k, pts, extra) {
+    ON.done[k] = pts; var o = { name: ON.name, uid: NET.uid(), ts: NET.now(), total: onBase() }; o['r/' + k] = pts;
+    if (extra) { o['d/' + k] = extra.d; o['t/' + k] = extra.t; }   // cifras: lo cerca que quedó y cuándo llegó (para el primero en acertar y el desempate)
+    NET.update(roomPath(ON.code, 'players/' + ON.pid), o).catch(function (e) { toast('No se pudieron enviar tus puntos: ' + niceErr(e), 'bad'); }); onRender();
+  }
+  function onlinePrep(c) {   // cuenta atrás entre rondas en el modo automático
+    var box = $('jPrep');
+    if (ON && ON.prepIv) { clearInterval(ON.prepIv); ON.prepIv = null; }
+    if (!ON || !c || !c.next) { showBlock(box, false); return; }
+    var nx = c.next, endL = nx.at - (NET.now() - Date.now());
+    $('jPrepT').textContent = nx.tie ? '¡Empate! Desempate de cifras entre ' + (nx.names || '') + '. ¿Estás preparado?' : '¿Estás preparado? La siguiente prueba empieza en';
+    $('jPrepS').textContent = nx.tie ? 'segundos' : 'segundos · ' + (nx.type === 'L' ? 'Letras' : 'Cifras') + ' · ' + nx.label;
+    function upd() { var s = Math.max(0, Math.ceil((endL - Date.now()) / 1000)); $('jPrepN').textContent = s; if (s !== ON.prepLast) { ON.prepLast = s; if (s > 0 && s <= 3) beep(880, 0.1, 0.12); } }
+    showBlock(box, true); upd(); ON.prepIv = setInterval(upd, 250); window.scrollTo(0, 0);
   }
   function onlineRound(c) {
     ON.k = c.k;
@@ -924,12 +1098,18 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
   }
   function onCur(c) {
     if (!ON) return;
-    if (!c) { ON.cur = null; ON.k = null; onlineMessage('Esperando al presentador…', 'Sala ' + ON.code); return; }
+    if (!c) { ON.cur = null; ON.k = null; ON.out = false; onlinePrep(null); onlineMessage('Esperando al presentador…', 'Sala ' + ON.code); return; }
     var fresh = !ON.cur || ON.cur.k !== c.k;
     ON.cur = c;
-    if (!fresh) { onlineClock(c); return; }
+    if (!fresh) { if (!ON.out) onlineClock(c); onlinePrep(c); return; }
     if (J.state === 'play') jFinish(true);   // el presentador pasó de ronda: se guardan los puntos que llevabas
-    DICT.ready.then(function () { if (ON && ON.cur && ON.cur.k === c.k) onlineRound(c); });
+    ON.out = !!c.only && c.only.split(',').indexOf(ON.pid) < 0;   // en el desempate solo juegan los empatados
+    DICT.ready.then(function () {
+      if (!ON || !ON.cur || ON.cur.k !== c.k) return;
+      if (ON.out) { ON.k = c.k; onlineMessage('Desempate', 'Solo juegan los empatados: ' + (c.onlyNames || '') + '. ¡Mucha suerte!'); }
+      else onlineRound(c);
+      onlinePrep(c);
+    });
   }
   function roomMsg(m) { $('roomMsg').textContent = m || ''; }
   $('roomBtn').addEventListener('click', function () {
@@ -943,9 +1123,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
       return NET.get(roomPath(code, 'players/' + pid));
     }).then(function (me) {
       onlineLeave(); jStop(); lsSet('cyl-name', name); lsSet('cyl-room', code);
-      ON = { code: code, pid: pid, name: name, done: (me && me.r) || {}, cur: null, k: null, offs: [] };
-      NET.update(roomPath(code, 'players/' + pid), { name: name, ts: NET.now(), total: onTotal() }).catch(quiet);
-      ON.offs.push(NET.on(roomPath(code, 'players/' + pid), function (v) { if (ON) { ON.done = (v && v.r) || {}; onRender(); } }));
+      ON = { code: code, pid: pid, name: name, done: (me && me.r) || {}, cur: null, k: null, offs: [], sc: null, out: false };
+      NET.update(roomPath(code, 'players/' + pid), { name: name, uid: NET.uid(), ts: NET.now(), total: onTotal() }).catch(function (e) { toast(niceErr(e) + ' No se pudo registrar tu nombre.', 'bad'); });
+      ON.offs.push(NET.on(roomPath(code, 'players'), function (v) {
+        if (!ON) return;
+        var all = v || {}, mine = all[ON.pid], sc = scoreAll(all)[ON.pid] || null;
+        ON.done = (mine && mine.r) || {};
+        if (sc && ON.sc && sc.bonus > ON.sc.bonus) { var gain = sc.bonus - ON.sc.bonus; toast(gain >= 2 ? '¡Has sido el primero en acertar! 12 puntos' : '¡Has ganado el desempate!', 'ok'); }
+        ON.sc = sc; onRender();
+      }));
       ON.offs.push(NET.on(roomPath(code, 'cur'), onCur));
       roomMsg('');
     }).catch(function (e) { roomMsg(e.message); }).then(function () { $('roomBtn').disabled = false; });
@@ -1082,8 +1268,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 
   /* ----- Cifras: operaciones paso a paso ----- */
   var C = { tiles: [], sel: null, op: null, steps: [], next: 0, attempts: [] };
+  function elapsedMs() { return Math.max(0, Date.now() - (J.endAt - J.dur * 1000)); }
+  function bestTime(d) { var h = J.hist || []; for (var i = 0; i < h.length; i++) if (h[i].d <= d) return h[i].t; return elapsedMs(); }
   function initNumbers(keep) {
-    if (!keep) C.attempts = [];
+    if (!keep) { C.attempts = []; J.hist = []; }
     C.tiles = J.data.nums.map(function (v, i) { return { id: i, v: v, used: false, res: false }; });
     C.next = C.tiles.length; C.sel = null; C.op = null; C.steps = []; renderNumbers();
   }
@@ -1123,6 +1311,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
     var nt = { id: C.next++, v: r, used: false, res: true };
     tileById(a).used = true; tileById(b).used = true; C.tiles.push(nt);
     C.steps.push({ text: text, a: a, b: b, n: nt.id }); C.sel = null; C.op = null;
+    (J.hist = J.hist || []).push({ d: Math.abs(r - J.data.target), t: elapsedMs() });
     beep(740, 0.08, 0.12); renderNumbers();
     if (r === J.data.target) { toast('¡Exacto!', 'ok'); jFinish(false); }
   }
@@ -1159,20 +1348,22 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
     J.state = 'done'; jStop();
     if (!byTime) J.remain = Math.max(0, (J.endAt - Date.now()) / 1000);
     jRenderClock();
-    var html, pts, head = '<div class="tag">' + (byTime ? '¡Tiempo!' : 'Ronda terminada') + '</div>';
+    var html, pts, cifExtra = null, head = '<div class="tag">' + (byTime ? '¡Tiempo!' : 'Ronda terminada') + '</div>';
     if (J.round.type === 'L') {
       var b = bestFound(); pts = b ? b.pts : 0;
       html = head + '<div class="pts">+' + pts + '</div><div>puntos' + (b ? ' · ' + b.w.toUpperCase() : ' · sin palabras') + '</div>';
     } else {
       var ab = bestAll(), c = ab.v, diff = Math.abs(c - J.data.target); pts = diff === 0 ? 10 : diff <= 5 ? 7 : diff <= 10 ? 5 : 0;
+      var cifExtra = { d: diff, t: bestTime(diff) };
       html = head + '<div class="pts">+' + pts + '</div><div>puntos · objetivo ' + J.data.target + ' · tu mejor resultado ' + c + '</div>';
       if (ab.steps.length) html += '<div class="steps" style="width:100%;text-align:left">' + ab.steps.map(function (s) { return '<div class="stp"><span>' + s + '</span></div>'; }).join('') + '</div>';
     }
     addScore(pts);
     var inSer = !!(SER && J.round.series), last = inSer && SER.idx >= SER.info.len - 1;
     var inOn = !!(ON && J.round.online);
-    if (inOn) onlineScore(J.round.k, pts);
+    if (inOn) onlineScore(J.round.k, pts, J.round.type === 'C' ? cifExtra : null);
     if (inSer) { SER.done[SER.idx] = pts; serSave(); serRender(); }
+    if (inOn && J.round.type === 'C' && cifExtra.d === 0 && !isTieKey(J.round.k)) html += '<div class="lbl">¡Exacto! Si eres el primero en acertar, recibes 2 puntos extra (12 en total).</div>';
     html += '<div class="lbl">Llevas ' + SC.total + ' puntos en total</div>';
     html += J.round.type === 'L' ? '<button class="btn alt small" type="button" id="revealL">Ver las mejores palabras</button>' : '<button class="btn alt small" type="button" id="revealC">Ver una solución</button>';
     html += '<div class="sol" id="solJ" hidden></div>';
@@ -1213,7 +1404,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
   }
   function tvFail(e) { $('tvLobbyMsg').textContent = (e && e.message) || 'No se pudo conectar'; showBlock($('tvHow'), false); }
   function tvStart() {
-    go('tv'); $('tvLobbyMsg').textContent = 'Conectando…';
+    go('tv'); $('tvLobbyMsg').textContent = 'Conectando…'; soundOn = false; tvSndRender(); setTimeout(function () { $('tvSnd').focus(); }, 60);
     NET.init().then(function () {
       var saved = lsGet('cyl-tvroom');
       return saved ? roomExists(saved).then(function (ok) { return ok ? saved : createRoom(); }) : createRoom();
@@ -1224,21 +1415,69 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
     var c = normStr($('tvJoinInp').value); if (c.length !== 4) return;
     roomExists(c).then(function (ok) { if (ok) tvAttach(c); else toast('No existe esa sala', 'bad'); }).catch(tvFail);
   });
+  /* Música original (generada con WebAudio) y cuenta atrás en la TV */
+  var MU = { iv: null, next: 0, step: 0, fast: false };
+  var CHORDS = [[110, [220, 261.63, 329.63, 440]], [87.31, [174.61, 220, 261.63, 349.23]], [130.81, [261.63, 329.63, 392, 523.25]], [98, [196, 246.94, 293.66, 392]]];
+  var ARP = [0, 1, 2, 3, 2, 1, 2, 1];
+  function muNote(f, at, d, type, v) {
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(v, at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, at + d);
+    o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + d + 0.03);
+  }
+  function muStep(at, s) {
+    var ch = CHORDS[Math.floor(s / 8) % 4], pos = s % 8;
+    if (pos === 0 || pos === 4) muNote(ch[0], at, 0.42, 'triangle', 0.13);
+    muNote(ch[1][ARP[pos]], at, 0.24, 'triangle', 0.06);
+    if (pos % 2 === 0 || MU.fast) muNote(2600, at, 0.03, 'square', 0.02);
+  }
+  function muSched() {
+    if (!actx) return;
+    var guard = 0;
+    while (MU.next < actx.currentTime + 0.25 && guard++ < 8) { muStep(MU.next, MU.step++); MU.next += 60 / (MU.fast ? 132 : 104) / 2; }
+    if (MU.next < actx.currentTime - 1) MU.next = actx.currentTime + 0.05;   // pestaña dormida: se retoma sin ráfaga
+  }
+  function muStart() { if (MU.iv || !actx || !soundOn) return; MU.next = actx.currentTime + 0.1; MU.step = 0; MU.iv = setInterval(muSched, 60); }
+  function muStop() { if (MU.iv) { clearInterval(MU.iv); MU.iv = null; } }
+  function tvSndRender() { var b = $('tvSnd'); b.textContent = soundOn ? 'Sonido: sí' : 'Activar sonido'; b.setAttribute('aria-pressed', soundOn ? 'true' : 'false'); }
+  $('tvSnd').addEventListener('click', function () {
+    soundOn = !soundOn;
+    if (soundOn) { unlock(); beep(660, 0.15, 0.2); } else muStop();
+    tvSndRender(); tvClock();
+  });
+  function tvEnded(c) { return c.run ? c.endAt <= NET.now() : (c.remain || 0) <= 0; }
   function tvClock() {
-    var c = TV.cur; if (!c) return;
-    var rem = c.run ? Math.max(0, (c.endAt - NET.now()) / 1000) : (c.remain || 0);
+    var c = TV.cur;
+    if (!c) { muStop(); TV.wasRun = false; return; }
+    var rem = c.run ? Math.max(0, (c.endAt - NET.now()) / 1000) : (c.remain || 0), runNow = !!c.run && rem > 0;
     $('tvTime').textContent = fmt(rem);
     $('tvTime').className = 'time' + (rem <= 0 ? ' end' : rem <= 10 ? ' warn' : '');
     $('tvBar').style.transform = 'scaleX(' + (c.dur > 0 ? clamp(rem / c.dur, 0, 1) : 0) + ')';
+    MU.fast = runNow && rem <= 10;
+    if (runNow) {
+      muStart();
+      var s = Math.ceil(rem); if (s !== TV.lastS) { TV.lastS = s; if (s > 0 && s <= 5) beep(880, 0.12, 0.15); }
+    } else muStop();
+    if (TV.wasRun && !runNow && rem <= 0) beep(440, 0.9, 0.3);   // fin de tiempo
+    TV.wasRun = runNow;
+    var ended = tvEnded(c); if (ended !== TV.ended) { TV.ended = ended; tvRender(); }
+    var prep = !!c.next && c.next.at > NET.now();
+    if (prep !== TV.prep) tvRender();
+    if (prep) { var n = Math.ceil((c.next.at - NET.now()) / 1000); $('tvPrepN').textContent = n; if (n !== TV.pl) { TV.pl = n; if (n > 0 && n <= 3) beep(880, 0.12, 0.15); } }
   }
   function tvRender() {
     var c = TV.cur, rank = rankOf(TV.players);
-    showBlock($('tvLobby'), !c); $('tvRound').hidden = !c; $('tvRound').style.display = c ? 'flex' : 'none';
+    var prep = !!c && !!c.next && c.next.at > NET.now(), showR = !!c && !prep; TV.prep = prep;
+    showBlock($('tvLobby'), !c); $('tvRound').hidden = !showR; $('tvRound').style.display = showR ? 'flex' : 'none'; $('tvPrep').hidden = !prep; $('tvPrep').style.display = prep ? 'flex' : 'none';
+    if (prep) {
+      $('tvPrepSub').textContent = c.next.tie ? '¡Empate! Desempate de cifras: ' + (c.next.names || '') : c.next.label + ' · ' + (c.next.type === 'L' ? 'Letras' : 'Cifras');
+      $('tvPrepN').textContent = Math.max(0, Math.ceil((c.next.at - NET.now()) / 1000));
+    }
     if (!c) {
       $('tvLobbyMsg').textContent = rank.length ? 'Esperando al presentador…' : 'Esperando jugadores…'; showBlock($('tvHow'), true);
       $('tvChips').innerHTML = rank.map(function (p) { return '<span>' + esc(p.name) + '</span>'; }).join('');
     } else {
-      $('tvLabel').textContent = c.label + ' · ' + (c.type === 'L' ? 'Letras' : 'Cifras') + ' · ' + DNAME[c.diff];
+      $('tvLabel').textContent = c.label + ' · ' + (c.type === 'L' ? 'Letras' : 'Cifras') + ' · ' + DNAME[c.diff] + (c.onlyNames ? ' · ' + c.onlyNames : '');
       var hide = !c.revealed, h;
       if (c.type === 'L') h = '<div class="board big">' + c.letters.split('').map(function (ch) { return '<div class="tile' + (hide ? ' hide' : '') + '">' + esc(ch) + '</div>'; }).join('') + '</div>';
       else h = '<div class="target">' + (hide ? '???' : c.target) + '</div><div class="nums" style="margin-top:1.2vw">' + c.nums.split(',').map(function (v) { return '<div class="ntile' + (hide ? ' hide' : '') + '">' + v + '</div>'; }).join('') + '</div>';
@@ -1246,15 +1485,22 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
       $('tvSol').textContent = c.sol || ''; showBlock($('tvSol'), !!c.sol);
       tvClock();
     }
+    var full = !!c && !prep && (c.rank === 1 || (c.rank !== 2 && !c.settle && !!c.last && tvEnded(c))), fin = full && !!c.last && tvEnded(c);
+    var unique = rank.length > 0 && rank[0].total > 0 && (rank.length === 1 || rank[0].total > rank[1].total);
+    $('s-tv').classList.toggle('big', full); $('tvRankTitle').textContent = fin ? (unique ? '¡Ganador: ' + rank[0].name + '!' : rank.length > 1 && rank[0].total === rank[1].total && rank[0].total > 0 ? '¡Empate!' : 'Clasificación final') : full ? 'Clasificación' : 'Marcador';
     $('tvRank').innerHTML = rank.slice(0, 10).map(function (p, i) {
-      var d = c && p.r[c.k] !== undefined ? '+' + p.r[c.k] : (c && c.run ? '…' : '');
+      var d = '';
+      if (c) {
+        if (isTieKey(c.k)) d = p.rb[c.k] ? '+1' : (p.r[c.k] !== undefined ? '·' : (c.run ? '…' : ''));
+        else d = p.r[c.k] !== undefined ? '+' + ((+p.r[c.k] || 0) + (p.rb[c.k] || 0)) : (c.run ? '…' : '');
+      }
       return '<li><span class="pos">' + (i + 1) + '</span><span class="nm">' + esc(p.name) + '</span><span class="sc">' + p.total + '</span><span class="dl">' + d + '</span></li>';
     }).join('') || '<li class="empty">Aún no hay jugadores</li>';
   }
   if (/^#tv/i.test(location.hash)) tvStart();
 
   /* arranque */
-  window.__cyl = { NET: NET, ON: function () { return ON; }, NETP: NETP, TV: TV, decodeRound: decodeRound, encodeRound: encodeRound, encodeSeries: encodeSeries, seriesRound: seriesRound, P: P, ser: function () { return SER; }, makeLetters: makeLetters, makeNumbers: makeNumbers, solveLetters: solveLetters, isValid: isValid, DICT: DICT, J: J, L: L, C: C };
+  window.__cyl = { MU: MU, snd: function () { return soundOn; }, NET: NET, ON: function () { return ON; }, NETP: NETP, TV: TV, decodeRound: decodeRound, encodeRound: encodeRound, encodeSeries: encodeSeries, seriesRound: seriesRound, P: P, ser: function () { return SER; }, makeLetters: makeLetters, makeNumbers: makeNumbers, solveLetters: solveLetters, isValid: isValid, DICT: DICT, J: J, L: L, C: C };
 })();
 </script>
 </body>
